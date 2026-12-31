@@ -1,0 +1,17 @@
+{
+  "name": "paperclip-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Paperclip AI workspace with Ollama Cloud (OpenCode) and Antigravity (agy) wiring",
+  "scripts": {
+    "paperclip": "./paperclip.sh",
+    "start": "./paperclip.sh run",
+    "onboard": "./paperclip.sh onboard --yes",
+    "doctor": "./paperclip.sh doctor",
+    "setup:antigravity": "./paperclip.sh runtime setup antigravity"
+  },
+  "dependencies": {
+    "opencode-ai": "^1.19.6",
+    "paperclipai": "^2026.1221.0"
+  }
+}

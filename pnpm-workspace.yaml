@@ -1,0 +1,7 @@
+allowBuilds:
+  '@embedded-postgres/linux-x64': true
+  '@paperclipai/server': true
+  cpu-features: true
+  opencode-ai: true
+  protobufjs: true
+  ssh2: true

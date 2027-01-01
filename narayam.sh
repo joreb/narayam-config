@@ -29,6 +29,7 @@ fi
 FORK_DIR="${NARAYAM_DIR:-${PAPERCLIP_FORK_DIR:-$HOME/Github/narayam}}"
 if [[ -f "$FORK_DIR/server/node_modules/tsx/dist/cli.mjs" && -f "$FORK_DIR/cli/src/index.ts" ]]; then
   export PAPERCLIP_UI_DEV_MIDDLEWARE="${PAPERCLIP_UI_DEV_MIDDLEWARE:-false}"
+  export PAPERCLIP_BUNDLED_PLUGIN_ROOT="${PAPERCLIP_BUNDLED_PLUGIN_ROOT:-$FORK_DIR/packages/plugins}"
   exec node "$FORK_DIR/server/node_modules/tsx/dist/cli.mjs" "$FORK_DIR/cli/src/index.ts" "$@"
 fi
 

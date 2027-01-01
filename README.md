@@ -1,6 +1,8 @@
-# Paperclip Local Workspace
+# Narayam / Paperclip Local Workspace
 
-Self-contained local Paperclip AI workspace wired to Ollama (local + `:cloud` via OpenCode) and Antigravity (`agy`).
+Self-contained local workspace for [**Narayam**](https://github.com/Ezhuthachan-Industries/narayam) (Ezhuthachan Industries' lazy-loaded fork of Paperclip AI), wired to Ollama (local + `:cloud` via OpenCode) and Google Antigravity (`agy`).
+
+By default, `paperclip.sh` runs your local Narayam checkout at `~/Github/narayam` (overridable via `PAPERCLIP_FORK_DIR`) with `PAPERCLIP_UI_DEV_MIDDLEWARE=false` so it serves prebuilt static `ui/dist` without Vite dev-server overhead, and falls back to `node_modules/.bin/paperclipai` if the fork isn't present. Optional adapter filtering is supported via `PAPERCLIP_ENABLED_ADAPTERS` in `.env`.
 
 ## 1. Push this build to GitHub
 

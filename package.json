@@ -1,14 +1,15 @@
 {
-  "name": "paperclip-local",
+  "name": "narayam-config",
   "version": "1.0.0",
   "private": true,
-  "description": "Local Paperclip AI workspace with Ollama Cloud (OpenCode) and Antigravity (agy) wiring",
+  "description": "Local Narayam (Ezhuthachan-Industries/narayam) workspace with Ollama Cloud (OpenCode) and Google Antigravity (agy) wiring",
   "scripts": {
-    "paperclip": "./paperclip.sh",
-    "start": "./paperclip.sh run",
-    "onboard": "./paperclip.sh onboard --yes",
-    "doctor": "./paperclip.sh doctor",
-    "setup:antigravity": "./paperclip.sh runtime setup antigravity"
+    "narayam": "./narayam.sh",
+    "paperclip": "./narayam.sh",
+    "start": "./narayam.sh run",
+    "onboard": "./narayam.sh onboard --yes",
+    "doctor": "./narayam.sh doctor",
+    "setup:antigravity": "./narayam.sh runtime setup antigravity"
   },
   "dependencies": {
     "opencode-ai": "^1.19.6",

@@ -1,5 +1,5 @@
 {
-  description = "Local Paperclip AI workspace (OpenCode + Ollama + Antigravity)";
+  description = "Local Narayam (Ezhuthachan-Industries/narayam) workspace (OpenCode + Ollama + Antigravity)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -23,9 +23,9 @@
           ];
 
           shellHook = ''
-            echo "Paperclip dev shell ready (node $(node -v), pnpm $(pnpm -v))"
-            echo "First run: pnpm install && cp -n .env.example .env && ./paperclip.sh onboard --yes"
-            echo "Start:     ./paperclip.sh run"
+            echo "Narayam dev shell ready (node $(node -v), pnpm $(pnpm -v))"
+            echo "First run: pnpm install && cp -n .env.example .env && ./narayam.sh onboard --yes"
+            echo "Start:     ./narayam.sh run"
           '';
         };
       });
@@ -33,7 +33,7 @@
       # FHS runner for NixOS without needing global nix-ld: `nix run .#fhs`
       packages = forAllSystems (pkgs: {
         fhs = pkgs.buildFHSEnv {
-          name = "paperclip-fhs";
+          name = "narayam-fhs";
           targetPkgs = p: with p; [
             nodejs_24
             pnpm
@@ -50,14 +50,14 @@
         };
       });
 
-      # NixOS module: import `inputs.paperclip.nixosModules.default` in your NixOS config
+      # NixOS module: import `inputs.narayam-config.nixosModules.default` in your NixOS config
       nixosModules.default = { config, lib, pkgs, ... }:
         let
-          cfg = config.services.paperclip-local;
+          cfg = config.services.narayam-local;
         in
         {
-          options.services.paperclip-local = {
-            enable = lib.mkEnableOption "Paperclip local AI workspace dependencies";
+          options.services.narayam-local = {
+            enable = lib.mkEnableOption "Narayam local AI workspace dependencies";
 
             enableOllama = lib.mkOption {
               type = lib.types.bool;
@@ -72,18 +72,18 @@
             };
 
             service = {
-              enable = lib.mkEnableOption "systemd service for Paperclip (enable after cloning & running pnpm install)";
+              enable = lib.mkEnableOption "systemd service for Narayam (enable after cloning & building)";
 
               user = lib.mkOption {
                 type = lib.types.str;
                 default = "jsr";
-                description = "System user that owns the Paperclip directory.";
+                description = "System user that owns the narayam-config directory.";
               };
 
               workDir = lib.mkOption {
                 type = lib.types.str;
-                default = "/home/jsr/paperclip";
-                description = "Absolute path to the cloned Paperclip repository.";
+                default = "/home/jsr/Github/narayam-config";
+                description = "Absolute path to the cloned narayam-config repository.";
               };
             };
           };
@@ -106,8 +106,8 @@
               ];
             };
 
-            systemd.services.paperclip = lib.mkIf cfg.service.enable {
-              description = "Paperclip AI Local Server";
+            systemd.services.narayam = lib.mkIf cfg.service.enable {
+              description = "Narayam Local Server";
               after = [ "network.target" ] ++ lib.optional cfg.enableOllama "ollama.service";
               wantedBy = [ "multi-user.target" ];
 
@@ -124,7 +124,7 @@
                 Type = "simple";
                 User = cfg.service.user;
                 WorkingDirectory = cfg.service.workDir;
-                ExecStart = "${cfg.service.workDir}/paperclip.sh run";
+                ExecStart = "${cfg.service.workDir}/narayam.sh run";
                 Restart = "on-failure";
                 RestartSec = "5s";
               };

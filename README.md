@@ -1,44 +1,40 @@
-# Narayam / Paperclip Local Workspace
+# Narayam Config (`joreb/narayam-config`)
 
 Self-contained local workspace for [**Narayam**](https://github.com/Ezhuthachan-Industries/narayam) (Ezhuthachan Industries' lazy-loaded fork of Paperclip AI), wired to Ollama (local + `:cloud` via OpenCode) and Google Antigravity (`agy`).
 
-By default, `paperclip.sh` runs your local Narayam checkout at `~/Github/narayam` (overridable via `PAPERCLIP_FORK_DIR`) with `PAPERCLIP_UI_DEV_MIDDLEWARE=false` so it serves prebuilt static `ui/dist` without Vite dev-server overhead, and falls back to `node_modules/.bin/paperclipai` if the fork isn't present. Optional adapter filtering is supported via `PAPERCLIP_ENABLED_ADAPTERS` in `.env`.
+By default, `./narayam.sh` (and compatibility wrapper `./paperclip.sh`) runs your local Narayam checkout at `~/Github/narayam` (overridable via `NARAYAM_DIR` or `PAPERCLIP_FORK_DIR`) with `PAPERCLIP_UI_DEV_MIDDLEWARE=false` so it serves prebuilt static `ui/dist` without Vite dev-server overhead. If the local fork isn't built yet, it falls back to `node_modules/.bin/paperclipai`. Optional adapter filtering is supported via `PAPERCLIP_ENABLED_ADAPTERS` in `.env`.
 
-## 1. Push this build to GitHub
+## Quickstart (with `joreb/nix-config`)
+
+If you use [`joreb/nix-config`](https://github.com/joreb/nix-config), run:
+
+```bash
+narayam-up        # Clones/builds Narayam & narayam-config (if missing), onboards, and starts server
+narayam doctor    # Run diagnostics from any directory
+```
+
+## Standalone Setup on Another PC
 
 Runtime state (`data/`), secrets (`.env`), and dependencies (`node_modules/`) are excluded via `.gitignore`.
 
-```bash
-git init
-git add .
-git commit -m "Initial Paperclip local workspace + Nix flake"
-git branch -M main
-git remote add origin git@github.com:<YOUR_USER>/<YOUR_REPO>.git
-git push -u origin main
-```
-
-## 2. Set up on another PC
-
-### Option A: NixOS module (recommended on NixOS)
+### Option A: NixOS module
 
 Add this repo as a flake input in your NixOS `flake.nix`:
 
 ```nix
-inputs.paperclip.url = "github:<YOUR_USER>/<YOUR_REPO>";
+inputs.narayam-config.url = "github:joreb/narayam-config";
 ```
 
-Import `inputs.paperclip.nixosModules.default` in your host configuration:
+Import `inputs.narayam-config.nixosModules.default` in your host configuration:
 
 ```nix
 {
-  services.paperclip-local = {
+  services.narayam-local = {
     enable = true;
-    # Enables Node 24, pnpm, Ollama, and nix-ld (for embedded-postgres/opencode-ai/agy).
-    # Once cloned and `pnpm install` has succeeded, you can optionally enable the service:
     service = {
       enable = false; # set to true after cloning & installing
       user = "youruser";
-      workDir = "/home/youruser/paperclip";
+      workDir = "/home/youruser/Github/narayam-config";
     };
   };
 }
@@ -47,54 +43,54 @@ Import `inputs.paperclip.nixosModules.default` in your host configuration:
 Then clone and bootstrap:
 
 ```bash
-git clone git@github.com:<YOUR_USER>/<YOUR_REPO>.git ~/paperclip
-cd ~/paperclip
-pnpm install
-cp .env.example .env
-./paperclip.sh onboard --yes
-./paperclip.sh run
+git clone -b custom-slim https://github.com/Ezhuthachan-Industries/narayam.git ~/Github/narayam
+(cd ~/Github/narayam && pnpm install && pnpm build)
+
+git clone https://github.com/joreb/narayam-config.git ~/Github/narayam-config
+cd ~/Github/narayam-config
+cp -n .env.example .env
+./narayam.sh onboard --yes
+./narayam.sh run
 ```
 
 ### Option B: Nix devShell / FHS (any Linux with Nix)
 
 ```bash
-git clone git@github.com:<YOUR_USER>/<YOUR_REPO>.git ~/paperclip
-cd ~/paperclip
+git clone https://github.com/joreb/narayam-config.git ~/Github/narayam-config
+cd ~/Github/narayam-config
 
 # On NixOS without global nix-ld:
 nix run .#fhs
 # (or on non-NixOS Linux with Nix: `nix develop`)
 
-pnpm install
-cp .env.example .env
-./paperclip.sh onboard --yes
-./paperclip.sh run
+cp -n .env.example .env
+./narayam.sh onboard --yes
+./narayam.sh run
 ```
 
-## 3. Optional: Migrate your existing database & secrets (`data/` + `.env`)
+## Migrate Existing Database & Secrets (`data/` + `.env`)
 
-Do **not** commit `data/` or `.env` to GitHub. Instead, stop Paperclip on the source PC and transfer them directly over SSH:
+Do **not** commit `data/` or `.env` to GitHub. Stop Narayam on the source PC and transfer them over SSH:
 
 ```bash
 rsync -avh --progress \
   --exclude='data/instances/default/data/backups' \
   --exclude='data/instances/default/runtime/paperclip-runner' \
-  /home/jsr/paperclip/data \
-  /home/jsr/paperclip/.env \
-  user@NEW_PC:/home/user/paperclip/
+  ~/Github/narayam-config/data \
+  ~/Github/narayam-config/.env \
+  user@NEW_PC:~/Github/narayam-config/
 ```
 
-If the folder path changed on the new PC, update the stored paths in `config.json` (and `.env` if set):
+If the home path changed on the new PC, update stored paths in `config.json`:
 
 ```bash
-sed -i 's|/home/jsr/paperclip|/home/user/paperclip|g' \
-  ~/paperclip/data/instances/default/config.json \
-  ~/paperclip/.env
-./paperclip.sh doctor
-./paperclip.sh run
+sed -i 's|/home/jsr/Github/narayam-config|/home/user/Github/narayam-config|g' \
+  ~/Github/narayam-config/data/instances/default/config.json
+./narayam.sh doctor
+./narayam.sh run
 ```
 
-## External logins to sign into on the new PC
+## External Logins on a New PC
 
-- **Ollama**: sign in if using `:cloud` models (`ollama signin` / Ollama account)
-- **Antigravity (`agy`)**: install & sign in, then run `./paperclip.sh runtime setup antigravity` if needed
+- **Ollama:** sign in if using `:cloud` models (`ollama signin`)
+- **Antigravity (`agy`):** install & sign in, then run `./narayam.sh runtime setup antigravity` if needed

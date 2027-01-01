@@ -72,5 +72,15 @@
       }
     }
   },
+  "mcp": {
+    "narayam-memory": {
+      "type": "local",
+      "command": [
+        "narayam-memory",
+        "mcp"
+      ],
+      "enabled": true
+    }
+  },
   "permission": "allow"
 }

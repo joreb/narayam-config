@@ -5,9 +5,9 @@
     "openrouter": {
       "options": {
         "headers": {
-          "HTTP-Referer": "https://paperclip.ing",
-          "X-Title": "Paperclip",
-          "X-OpenRouter-Title": "Paperclip",
+          "HTTP-Referer": "https://github.com/Ezhuthachan-Industries/narayam",
+          "X-Title": "Narayam",
+          "X-OpenRouter-Title": "Narayam",
           "X-OpenRouter-Categories": "cloud-agent,programming-app"
         }
       }
